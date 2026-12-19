@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TutorFind — Платформа репетиторов</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --ok: #15803d;
+      --bar: #0f172a;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    .hidden { display: none !important; }
+
+    .impersonate-bar {
+      background: var(--bar);
+      color: #ffffff;
+      padding: 10px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: center;
+      align-items: center;
+      font-size: 14px;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .brand {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--primary);
+      margin-right: auto;
+    }
+
+    .tabs, .auth-box {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    button {
+      min-height: 40px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible {
+      outline: 3px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    button.primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    button.primary:hover { background: var(--primary-hover); }
+
+    button.active {
+      background: #eff6ff;
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 24px auto;
+      padding: 0 20px;
+    }
+
+    .catalog-layout {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .catalog-layout { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+    }
+
+    .stack { display: grid; gap: 12px; }
+
+    .filters label, .stack label {
+      display: grid;
+      gap: 6px;
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #ffffff;
+      color: var(--text);
+      font: inherit;
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .section-head h1, .section-head h2 { margin: 0; }
+
+    .tutors-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 16px;
+    }
+
+    .tutor-card { display: grid; gap: 10px; }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #eff6ff;
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .muted { color: var(--muted); font-size: 14px; }
+
+    .profile-grid {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 24px;
+    }
+
+    @media (max-width: 900px) {
+      .profile-grid { grid-template-columns: 1fr; }
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 700px) {
+      .kpi-grid { grid-template-columns: 1fr; }
+    }
+
+    .kpi-value {
+      font-size: 28px;
+      font-weight: 800;
+      margin-top: 6px;
+    }
+
+    .ok { color: var(--ok); }
+
+    .table-wrap { overflow-x: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .toast {
+      margin-bottom: 16px;
+      padding: 12px 16px;
+      border-radius: 10px;
+      background: #eff6ff;
+      border: 1px solid #93c5fd;
+      color: #1e3a8a;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div id="impersonateBar" class="impersonate-bar hidden">
+    <span>Режим администратора: просмотр от лица <strong id="impersonateName"></strong></span>
+    <button id="stopImpersonateBtn" type="button">Вернуться в админку</button>
+  </div>
+
+  <header class="topbar">
+    <div class="nav">
+      <div class="brand">TutorFind</div>
+      <nav class="tabs" aria-label="Навигация">
+        <button id="tabCatalog" class="tab active" type="button" data-tab="catalog">Каталог</button>
+        <button id="tabProfile" class="tab" type="button" data-tab="profile">Профиль</button>
+        <button id="tabAdmin" class="tab" type="button" data-tab="admin">Админ-панель</button>
+      </nav>
+      <div class="auth-box">
+        <span id="currentRoleLabel" class="muted"></span>
+        <button id="resetDemoBtn" type="button">Сбросить демо</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+    <!-- КАТАЛОГ -->
+    <section id="viewCatalog" class="catalog-layout">
+      <aside class="card filters">
+        <h2>Фильтры</h2>
+        <label>
+          Поиск (имя, предмет, город)
+          <input id="fQuery" type="search" placeholder="Математика, Алматы..." />
+        </label>
+        <label>
+          Предмет
+          <select id="fSubject">
+            <option value="">Все предметы</option>
+            <option value="Математика">Математика</option>
+            <option value="Английский">Английский</option>
+            <option value="Программирование">Программирование</option>
+          </select>
+        </label>
+        <label>
+          Формат
+          <select id="fFormat">
+            <option value="">Любой</option>
+            <option value="Онлайн">Онлайн</option>
+            <option value="Офлайн">Офлайн</option>
+          </select>
+        </label>
+        <label>
+          Макс. цена (₸/час)
+          <input id="fMaxPrice" type="number" value="10000" min="1000" step="500" />
+        </label>
+        <label>
+          Мин. рейтинг
+          <select id="fRating">
+            <option value="0">Любой</option>
+            <option value="4.8">4.8+</option>
+            <option value="4.9">4.9+</option>
+          </select>
+        </label>
+        <label>
+          Сортировка
+          <select id="fSort">
+            <option value="rating">По рейтингу</option>
+            <option value="asc">Сначала дешевле</option>
+            <option value="desc">Сначала дороже</option>
+          </select>
+        </label>
+      </aside>
+
+      <div>
+        <div class="section-head">
+          <h1>Репетиторы</h1>
+          <span id="catalogCount" class="muted"></span>
+        </div>
+        <div id="tutorsList" class="tutors-grid"></div>
+      </div>
+    </section>
+
+    <!-- ПРОФИЛЬ -->
+    <section id="viewProfile" class="hidden">
+      <div class="card profile-grid">
+        <div>
+          <div class="section-head">
+            <div>
+              <h1 id="profileName"></h1>
+              <p id="profileMeta" class="muted"></p>
+            </div>
+            <span id="profileRoleBadge" class="badge"></span>
+          </div>
+
+          <form id="profileForm" class="stack">
+            <label>
+              Имя
+              <input id="pName" type="text" required />
+            </label>
+            <label>
+              Город
+              <input id="pCity" type="text" required />
+            </label>
+            <label>
+              О себе
+              <textarea id="pBio" rows="3"></textarea>
+            </label>
+            <button class="primary" type="submit">Сохранить профиль</button>
+          </form>
+        </div>
+
+        <div>
+          <h2>Записи и комиссия платформы (15%)</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Репетитор</th>
+                  <th>Время</th>
+                  <th>Сумма</th>
+                  <th>Комиссия</th>
+                  <th>Выплата</th>
+                  <th>Статус</th>
+                </tr>
+              </thead>
+              <tbody id="bookingsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- АДМИН-ПАНЕЛЬ -->
+    <section id="viewAdmin" class="hidden">
+      <div class="kpi-grid">
+        <div class="card">
+          <div class="muted">Оборот записей</div>
+          <div id="kpiGross" class="kpi-value">0 ₸</div>
+        </div>
+        <div class="card">
+          <div class="muted">Доход TutorFind (15%)</div>
+          <div id="kpiCommission" class="kpi-value ok">0 ₸</div>
+        </div>
+        <div class="card">
+          <div class="muted">Количество записей</div>
+          <div id="kpiBookings" class="kpi-value">0</div>
+        </div>
+      </div>
+
+      <div class="card stack">
+        <h2>Аккаунты пользователей</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Имя</th>
+                <th>Роль</th>
+                <th>Город</th>
+                <th>Действие</th>
+              </tr>
+            </thead>
+            <tbody id="usersBody"></tbody>
+          </table>
+        </div>
+
+        <h3>Журнал действий администратора</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Действие</th>
+                <th>Время</th>
+              </tr>
+            </thead>
+            <tbody id="auditBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const STORAGE_KEY = 'tutorfind_state_v1';
+    const COMMISSION_RATE = 0.15;
+
+    const DEFAULT_STATE = {
+      activeTab: 'catalog',
+      adminId: 'admin1',
+      activeUserId: 'admin1',
+      isImpersonating: false,
+      users: [
+        { id: 'admin1', name: 'Рахымбек Бибіажар', role: 'admin', city: 'Алматы', bio: 'Администратор платформы TutorFind' },
+        { id: 'u1', name: 'Алина Серик', role: 'student', city: 'Алматы', bio: 'Готовлюсь к ЕНТ и изучаю Python' },
+        { id: 'u2', name: 'Арман Сериков', role: 'tutor', city: 'Алматы', bio: 'Математика и физика, 6 лет опыта' },
+        { id: 'u3', name: 'Айгерим Нурланова', role: 'tutor', city: 'Алматы', bio: 'Английский язык, подготовка к IELTS' }
+      ],
+      tutors: [
+        { id: 't1', ownerId: 'u2', name: 'Арман Сериков', subject: 'Математика', format: 'Онлайн', city: 'Алматы', price: 4500, rating: 4.9 },
+        { id: 't2', ownerId: 'u3', name: 'Айгерим Нурланова', subject: 'Английский', format: 'Офлайн', city: 'Алматы', price: 5000, rating: 5.0 },
+        { id: 't3', ownerId: 'u2', name: 'Тимур Касымов', subject: 'Программирование', format: 'Онлайн', city: 'Астана', price: 6000, rating: 4.8 },
+        { id: 't4', ownerId: 'u3', name: 'Мадина Омарова', subject: 'Математика', format: 'Онлайн', city: 'Алматы', price: 3800, rating: 4.9 }
+      ],
+      bookings: [
+        { id: 'b1', tutorId: 't1', tutorName: 'Арман Сериков', tutorOwnerId: 'u2', studentId: 'u1', slot: 'Пн, 17:00', price: 4500, commission: 675, payout: 3825, status: 'Оплачено' }
+      ],
+      auditLogs: []
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        return { ...structuredClone(DEFAULT_STATE), ...JSON.parse(raw) };
+      } catch {
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    let state = loadState();
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    const els = {
+      toast: document.getElementById('toast'),
+      impersonateBar: document.getElementById('impersonateBar'),
+      impersonateName: document.getElementById('impersonateName'),
+      stopImpersonateBtn: document.getElementById('stopImpersonateBtn'),
+      currentRoleLabel: document.getElementById('currentRoleLabel'),
+      resetDemoBtn: document.getElementById('resetDemoBtn'),
+      viewCatalog: document.getElementById('viewCatalog'),
+      viewProfile: document.getElementById('viewProfile'),
+      viewAdmin: document.getElementById('viewAdmin'),
+      tutorsList: document.getElementById('tutorsList'),
+      catalogCount: document.getElementById('catalogCount'),
+      profileName: document.getElementById('profileName'),
+      profileMeta: document.getElementById('profileMeta'),
+      profileRoleBadge: document.getElementById('profileRoleBadge'),
+      profileForm: document.getElementById('profileForm'),
+      pName: document.getElementById('pName'),
+      pCity: document.getElementById('pCity'),
+      pBio: document.getElementById('pBio'),
+      bookingsBody: document.getElementById('bookingsBody'),
+      kpiGross: document.getElementById('kpiGross'),
+      kpiCommission: document.getElementById('kpiCommission'),
+      kpiBookings: document.getElementById('kpiBookings'),
+      usersBody: document.getElementById('usersBody'),
+      auditBody: document.getElementById('auditBody')
+    };
+
+    function getActiveUser() {
+      return state.users.find((u) => u.id === state.activeUserId) || state.users[0];
+    }
+
+    function showToast(msg) {
+      els.toast.textContent = msg;
+      els.toast.classList.remove('hidden');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => els.toast.classList.add('hidden'), 3200);
+    }
+
+    function setTab(tab) {
+      state.activeTab = tab;
+      saveState();
+
+      els.viewCatalog.classList.toggle('hidden', tab !== 'catalog');
+      els.viewProfile.classList.toggle('hidden', tab !== 'profile');
+      els.viewAdmin.classList.toggle('hidden', tab !== 'admin');
+
+      document.querySelectorAll('.tab').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.tab === tab);
+      });
+
+      renderAll();
+    }
+
+    function renderTutors() {
+      const q = document.getElementById('fQuery').value.trim().toLowerCase();
+      const subj = document.getElementById('fSubject').value;
+      const fmt = document.getElementById('fFormat').value;
+      const maxPrice = Number(document.getElementById('fMaxPrice').value || 999999);
+      const minRating = Number(document.getElementById('fRating').value || 0);
+      const sort = document.getElementById('fSort').value;
+
+      const list = state.tutors
+        .filter((t) =>
+          (!q || `${t.name} ${t.subject} ${t.city}`.toLowerCase().includes(q)) &&
+          (!subj || t.subject === subj) &&
+          (!fmt || t.format === fmt) &&
+          t.price <= maxPrice &&
+          t.rating >= minRating
+        )
+        .sort((a, b) => (sort === 'asc' ? a.price - b.price : sort === 'desc' ? b.price - a.price : b.rating - a.rating));
+
+      els.catalogCount.textContent = `Найдено: ${list.length}`;
+      els.tutorsList.innerHTML =
+        list
+          .map((t) => {
+            const fee = Math.round(t.price * COMMISSION_RATE);
+            return `
+              <article class="card tutor-card">
+                <div class="section-head" style="margin:0;">
+                  <span class="badge">${t.subject}</span>
+                  <strong>★ ${t.rating}</strong>
+                </div>
+                <h3 style="margin:0;">${t.name}</h3>
+                <div class="muted">${t.format} · ${t.city} · ${t.price} ₸/ч</div>
+                <div class="muted">Комиссия TutorFind (15%): ${fee} ₸/ч</div>
+                <button class="primary" type="button" data-book="${t.id}">Записаться</button>
+              </article>
+            `;
+          })
+          .join('') || '<div class="card muted">Подходящих репетиторов нет.</div>';
+
+      els.tutorsList.querySelectorAll('[data-book]').forEach((btn) => {
+        btn.addEventListener('click', () => bookTutor(btn.dataset.book));
+      });
+    }
+
+    function bookTutor(tutorId) {
+      const tutor = state.tutors.find((t) => t.id === tutorId);
+      const user = getActiveUser();
+      if (!tutor) return;
+
+      const slot = prompt('Укажите удобное время урока:', 'Завтра, 18:00');
+      if (slot === null) return;
+
+      const commission = Math.round(tutor.price * COMMISSION_RATE);
+      state.bookings.unshift({
+        id: 'b_' + Date.now(),
+        tutorId: tutor.id,
+        tutorName: tutor.name,
+        tutorOwnerId: tutor.ownerId,
+        studentId: user.id,
+        slot: slot.trim() || 'Завтра, 18:00',
+        price: tutor.price,
+        commission,
+        payout: tutor.price - commission,
+        status: 'Подтверждено'
+      });
+
+      if (state.isImpersonating) {
+        state.auditLogs.unshift({
+          action: `Бронирование от лица ${user.name} у ${tutor.name}`,
+          at: new Date().toISOString()
+        });
+      }
+
+      saveState();
+      showToast(`Запись к ${tutor.name} создана. Комиссия TutorFind: ${commission} ₸.`);
+      renderAll();
+    }
+
+    function renderProfile() {
+      const user = getActiveUser();
+      els.profileName.textContent = user.name;
+      els.profileMeta.textContent = `${user.city} · ${user.bio || ''}`;
+      els.profileRoleBadge.textContent = user.role === 'admin' ? 'Админ' : user.role === 'tutor' ? 'Репетитор' : 'Ученик';
+
+      els.pName.value = user.name;
+      els.pCity.value = user.city;
+      els.pBio.value = user.bio || '';
+
+      const rows = state.bookings.filter((b) =>
+        user.role === 'admin' ? true : user.role === 'tutor' ? b.tutorOwnerId === user.id : b.studentId === user.id
+      );
+
+      els.bookingsBody.innerHTML =
+        rows
+          .map(
+            (b) => `
+          <tr>
+            <td>${b.tutorName}</td>
+            <td>${b.slot}</td>
+            <td>${b.price} ₸</td>
+            <td>${b.commission} ₸</td>
+            <td>${b.payout} ₸</td>
+            <td>${b.status}</td>
+          </tr>
+        `
+          )
+          .join('') || '<tr><td colspan="6" class="muted">Записей пока нет</td></tr>';
+    }
+
+    function renderAdmin() {
+      const gross = state.bookings.reduce((s, b) => s + b.price, 0);
+      const commissionTotal = state.bookings.reduce((s, b) => s + b.commission, 0);
+
+      els.kpiGross.textContent = `${gross} ₸`;
+      els.kpiCommission.textContent = `${commissionTotal} ₸`;
+      els.kpiBookings.textContent = String(state.bookings.length);
+
+      els.usersBody.innerHTML = state.users
+        .map(
+          (u) => `
+          <tr>
+            <td>${u.name}</td>
+            <td>${u.role}</td>
+            <td>${u.city}</td>
+            <td><button type="button" data-impersonate="${u.id}">Войти как</button></td>
+          </tr>
+        `
+        )
+        .join('');
+
+      els.usersBody.querySelectorAll('[data-impersonate]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const target = state.users.find((u) => u.id === btn.dataset.impersonate);
+          if (!target) return;
+          state.activeUserId = target.id;
+          state.isImpersonating = target.id !== state.adminId;
+          state.auditLogs.unshift({
+            action: `Вход в аккаунт пользователя: ${target.name} (${target.role})`,
+            at: new Date().toISOString()
+          });
+          saveState();
+          setTab('profile');
+          showToast(`Вы вошли как ${target.name}.`);
+        });
+      });
+
+      els.auditBody.innerHTML =
+        state.auditLogs
+          .slice(0, 15)
+          .map((log) => `<tr><td>${log.action}</td><td>${new Date(log.at).toLocaleString('ru-RU')}</td></tr>`)
+          .join('') || '<tr><td colspan="2" class="muted">Действий пока нет</td></tr>';
+    }
+
+    function renderAll() {
+      const user = getActiveUser();
+      els.currentRoleLabel.textContent = `${user.name} (${user.role})`;
+      els.impersonateBar.classList.toggle('hidden', !state.isImpersonating);
+      els.impersonateName.textContent = `${user.name} (${user.role})`;
+
+      renderTutors();
+      renderProfile();
+      renderAdmin();
+    }
+
+    document.querySelectorAll('.tab').forEach((btn) => {
+      btn.addEventListener('click', () => setTab(btn.dataset.tab));
+    });
+
+    ['fQuery', 'fSubject', 'fFormat', 'fMaxPrice', 'fRating', 'fSort'].forEach((id) => {
+      document.getElementById(id).addEventListener('input', renderTutors);
+      document.getElementById(id).addEventListener('change', renderTutors);
+    });
+
+    els.stopImpersonateBtn.addEventListener('click', () => {
+      state.activeUserId = state.adminId;
+      state.isImpersonating = false;
+      saveState();
+      setTab('admin');
+      showToast('Вы вернулись в аккаунт администратора.');
+    });
+
+    els.profileForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const user = getActiveUser();
+      user.name = els.pName.value.trim();
+      user.city = els.pCity.value.trim();
+      user.bio = els.pBio.value.trim();
+      saveState();
+      renderAll();
+      showToast('Профиль сохранён.');
+    });
+
+    els.resetDemoBtn.addEventListener('click', () => {
+      localStorage.removeItem(STORAGE_KEY);
+      state = loadState();
+      setTab('catalog');
+      showToast('Демо-данные сброшены.');
+    });
+
+    setTab(state.activeTab || 'catalog');
+  </script>
+</body>
+</html>
